@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Nagaland Digital Heritage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Admin Panel - Content Verification</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('upload') }}">Upload</a>
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <section class="admin-content">
+            <h2>Unverified Content</h2>
+            {% if contents %}
+                <div class="content-grid">
+                    {% for content in contents %}
+                        <div class="content-card">
+                            <h3>{{ content.title }}</h3>
+                            <p>{{ content.description[:150] }}...</p>
+                            <p><strong>Category:</strong> {{ CATEGORIES[content.category] }}</p>
+                            <p><strong>Tribe:</strong> {{ content.tribe }}</p>
+                            <p><strong>Sensitivity:</strong> {{ content.sensitivity }}</p>
+                            <p><strong>Consent Type:</strong> {{ content.consent_type }}</p>
+                            {% if content.consent_path.endswith(('.png', '.jpg', '.jpeg')) %}
+                                <img src="{{ url_for('static', filename=content.consent_path.split('/')[-1]) }}" alt="Consent" class="consent-media">
+                            {% elif content.consent_path.endswith('.mp4') %}
+                                <video controls class="consent-media">
+                                    <source src="{{ url_for('static', filename=content.consent_path.split('/')[-1]) }}" type="video/mp4">
+                                </video>
+                            {% elif content.consent_path.endswith('.mp3') %}
+                                <audio controls class="consent-media">
+                                    <source src="{{ url_for('static', filename=content.consent_path.split('/')[-1]) }}" type="audio/mp3">
+                                </audio>
+                            {% elif content.consent_path.endswith('.pdf') %}
+                                <p><a href="{{ url_for('static', filename=content.consent_path.split('/')[-1]) }}" target="_blank">View Consent PDF</a></p>
+                            {% endif %}
+                            <a href="{{ url_for('verify_content', content_id=content.id) }}" class="btn btn-primary">Verify Content</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h2>No content awaiting verification</h2>
+                    <p>All submitted content has been reviewed or none is pending.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Nagaland Digital Heritage Repository. Preserving culture with respect and consent.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ content.title }} - Nagaland Digital Heritage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>{{ content.title }}</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('tribe_content', category=content.category, tribe=content.tribe) }}">Back to {{ content.tribe }} {{ CATEGORIES[content.category] }}</a>
+            <a href="{{ url_for('upload') }}">Upload</a>
+            <a href="{{ url_for('admin') }}">Admin</a>
+        </nav>
+    </header>
+    <main>
+        {% if content.sensitivity != 'Public' %}
+            <div class="sensitivity-warning">
+                <h3>Content Sensitivity Notice</h3>
+                <p>This content is classified as <strong>{{ content.sensitivity }}</strong> and may contain culturally sensitive material.</p>
+                <button onclick="document.getElementById('content-details').style.display='block'; this.parentElement.style.display='none';" class="btn btn-warning">Acknowledge and View</button>
+            </div>
+            <div id="content-details" style="display:none;">
+        {% else %}
+            <div id="content-details">
+        {% endif %}
+            <div class="content-details">
+                <p>{{ content.description }}</p>
+                <div class="metadata">
+                    <span>Uploaded: {{ content.upload_date }}</span>
+                    <span>Sensitivity: {{ content.sensitivity }}</span>
+                    <span>Consent: {{ content.consent_type }}</span>
+                    <span>Tribe: {{ content.tribe }}</span>
+                </div>
+                {% if content.content_path.endswith(('.png', '.jpg', '.jpeg')) %}
+                    <img src="{{ url_for('static', filename=content.content_path.split('/')[-1]) }}" alt="{{ content.title }}" class="content-media">
+                {% elif content.content_path.endswith('.mp4') %}
+                    <video controls class="content-media">
+                        <source src="{{ url_for('static', filename=content.content_path.split('/')[-1]) }}" type="video/mp4">
+                    </video>
+                {% elif content.content_path.endswith('.mp3') %}
+                    <audio controls class="content-media">
+                        <source src="{{ url_for('static', filename=content.content_path.split('/')[-1]) }}" type="audio/mp3">
+                    </audio>
+                {% else %}
+                    <p>Content file format not supported for display.</p>
+                {% endif %}
+            </div>
+            </div>
+    </main>
+    <footer>
+        <p>&copy; 2025 Nagaland Digital Heritage Repository. Preserving culture with respect and consent.</p>
+    </footer>
+</body>
+</html>

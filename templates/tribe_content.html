@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ tribe }} {{ CATEGORIES[category] }} - Nagaland Digital Heritage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>{{ tribe }} {{ CATEGORIES[category] }}</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('category', category=category) }}">Back to Tribes</a>
+            <a href="{{ url_for('upload') }}">Upload</a>
+            <a href="{{ url_for('admin') }}">Admin</a>
+        </nav>
+    </header>
+    <main>
+        {% if contents %}
+            <section class="content-grid">
+                {% for content in contents %}
+                    <div class="content-card" id="content-{{ content.id }}">
+                        <h3>{{ content.title }}</h3>
+                        <p>{{ content.description[:150] }}...</p>
+                        <p class="sensitivity">Sensitivity: {{ content.sensitivity }}</p>
+                        {% if content.viewer_sensitivities %}
+                            <p class="sensitivity">Viewer Warnings: {{ content.viewer_sensitivities | join(', ') }}</p>
+                        {% endif %}
+                        {% if content.viewer_sensitivities %}
+                            <button onclick="showWarning('{{ content.id }}', '{{ content.viewer_sensitivities | join(', ') }}')" class="btn btn-primary">View Details</button>
+                        {% else %}
+                            <a href="{{ url_for('view', content_id=content.id) }}" class="btn btn-primary">View Details</a>
+                        {% endif %}
+                    </div>
+                    {% if content.viewer_sensitivities %}
+                        <div class="sensitivity-warning" id="warning-{{ content.id }}" style="display:none;">
+                            <h3>Content Sensitivity Notice</h3>
+                            <p>This contains {{ content.viewer_sensitivities | join(', ') | lower }}, like {{ content.viewer_sensitivities | join(', ') | lower }}. Would you like to continue?</p>
+                            <button onclick="goToContent('{{ content.id }}', '{{ url_for('view', content_id=content.id) }}')" class="btn btn-warning">Continue</button>
+                            <button onclick="hideWarning('{{ content.id }}')" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </section>
+            <script>
+                function showWarning(contentId, sensitivities) {
+                    document.getElementById('content-' + contentId).style.display = 'none';
+                    document.getElementById('warning-' + contentId).style.display = 'block';
+                }
+                function hideWarning(contentId) {
+                    document.getElementById('warning-' + contentId).style.display = 'none';
+                    document.getElementById('content-' + contentId).style.display = 'block';
+                }
+                function goToContent(contentId, url) {
+                    window.location.href = url;
+                }
+            </script>
+        {% else %}
+            <div class="empty-state">
+                <h2>No verified content for {{ tribe }} {{ CATEGORIES[category].lower() }}</h2>
+                <p>Contribute to preserve our heritage!</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Content</a>
+            </div>
+        {% endif %}
+    </main>
+    <footer>
+        <p>&copy; 2025 Nagaland Digital Heritage Repository. Preserving culture with respect and consent.</p>
+    </footer>
+</body>
+</html>

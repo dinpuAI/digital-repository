@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Content - Nagaland Digital Heritage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Upload Cultural Content</h1>
+        <nav>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('admin') }}">Admin</a>
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required placeholder="e.g., Angami Harvest Song">
+
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" required placeholder="Describe the cultural significance..."></textarea>
+
+            <label for="category">Category:</label>
+            <select id="category" name="category" required>
+                <option value="">Select Category</option>
+                {% for key, name in categories.items() %}
+                    <option value="{{ key }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="tribe">Tribe:</label>
+            <select id="tribe" name="tribe" required>
+                <option value="">Select Tribe</option>
+                {% for tribe in tribes %}
+                    <option value="{{ tribe }}">{{ tribe }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="sensitivity">Sensitivity Level:</label>
+            <select id="sensitivity" name="sensitivity" required>
+                <option value="Public">Public</option>
+                <option value="Restricted">Restricted</option>
+                <option value="Confidential">Confidential</option>
+            </select>
+
+            <label>Viewer Sensitivity Warnings (select all that apply):</label>
+            <div class="checkbox-group">
+                {% for sensitivity in viewer_sensitivities %}
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="viewer_sensitivities" value="{{ sensitivity }}">
+                        {{ sensitivity }}
+                    </label>
+                {% endfor %}
+            </div>
+
+            <label for="consent_type">Consent Type:</label>
+            <select id="consent_type" name="consent_type" required>
+                <option value="Written">Written</option>
+                <option value="Audio">Audio</option>
+                <option value="Video">Video</option>
+            </select>
+
+            <label for="consent_file">Consent File:</label>
+            <input type="file" id="consent_file" name="consent_file" accept=".png,.jpg,.jpeg,.pdf,.mp4,.mp3" required>
+
+            <label for="content_file">Content File:</label>
+            <input type="file" id="content_file" name="content_file" accept=".png,.jpg,.jpeg,.mp4,.mp3" required>
+
+            <button type="submit" class="btn btn-primary">Submit for Review</button>
+        </form>
+    </main>
+    <footer>
+        <p>&copy; 2025 Nagaland Digital Heritage Repository. Preserving culture with respect and consent.</p>
+    </footer>
+</body>
+</html>

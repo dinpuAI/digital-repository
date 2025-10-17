@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ category_name }} - Nagaland Digital Heritage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Nagaland Heritage Logo" class="logo-image">
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link">Upload</a>
+                <a href="{{ url_for('admin') }}" class="nav-link">Admin</a>
+            </div>
+        </nav>
+        <h1>{{ category_name }}</h1>
+    </header>
+    <main>
+        <section class="tribe-grid">
+            <h2>Select a Tribe</h2>
+            {% for tribe in tribes %}
+                <a href="{{ url_for('tribe_content', category=category, tribe=tribe) }}" class="tribe-card" role="button" aria-label="View {{ tribe }} content">
+                    <h3>{{ tribe }}</h3>
+                    <p>Explore {{ category_name.lower() }} of the {{ tribe }} tribe</p>
+                </a>
+            {% endfor %}
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Nagaland Digital Heritage Repository. Preserving culture with respect and consent.</p>
+    </footer>
+</body>
+</html>
